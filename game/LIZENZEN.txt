@@ -1,3 +1,5 @@
+Musik: eigens fuer Stapfstadt geschrieben. Instrumentenaufnahmen: VSCO 2 Community Edition von Versilian Studios / Sam Gossner (CC0 1.0, gemeinfrei), https://github.com/sgossner/VSCO-2-CE
+
 Stapfstadt nutzt:
 - Three.js 0.170 (https://threejs.org), MIT-Lizenz, Copyright 2010-2024 three.js authors
 - Schrift Fredoka (https://github.com/hafontia/Fredoka-One), SIL Open Font License 1.1
