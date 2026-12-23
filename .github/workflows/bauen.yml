@@ -1,0 +1,22 @@
+name: Bauen und veröffentlichen
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.22', cache: false }
+      - run: ./build.sh "$(cat VERSION)" "$(cat NEU.txt)"
+      - name: In den Branch updates legen
+        run: |
+          cd dist && cp Stapfstadt-*.exe Stapfstadt.exe
+          git init -q -b updates && git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add . && git commit -qm "Version $(cat ../VERSION)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" updates

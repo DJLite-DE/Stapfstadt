@@ -1,0 +1,24 @@
+// ================= TON =================
+let AC=null,gS,gM;const SND={};const mxS=()=>{if(AC){gS.gain.value=OPT.sfx;gM.gain.value=OPT.mus*.6}};
+const synth=(d,f)=>{const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);f(a,n,AC.sampleRate);return b};
+const nois=()=>Math.random()*2-1;
+const sndInit=()=>{if(AC)return;try{AC=new(window.AudioContext||webkitAudioContext)()}catch{return}gS=AC.createGain();gS.connect(AC.destination);gM=AC.createGain();gM.connect(AC.destination);mxS();
+const lpN=(k)=>{let y=0;return()=>y+=(nois()-y)*k};
+SND.tock=synth(.12,(a,n,r)=>{for(let i=0;i<n;i++){const t=i/r;a[i]=Math.sin(2700*t)*Math.exp(-t*45)*.6}});
+SND.clank=synth(.32,(a,n,r)=>{for(let i=0;i<n;i++){const t=i/r;for(const [f,k]of[[523,16],[787,20],[1310,28],[180,12]])a[i]+=Math.sin(6.283*f*t)*Math.exp(-t*k)*.24}});
+SND.holz=synth(.15,(a,n,r)=>{const l=lpN(.35);for(let i=0;i<n;i++){const t=i/r;a[i]=(Math.sin(1194*t)*.6+l()*.9)*Math.exp(-t*34)}});
+SND.plop=synth(.17,(a,n,r)=>{for(let i=0;i<n;i++){const t=i/r;a[i]=Math.sin(6.283*(320*t+1800*t*t))*Math.exp(-t*16)*.6}});
+SND.bumm=synth(1.2,(a,n,r)=>{const l=lpN(.05);for(let i=0;i<n;i++){const t=i/r;a[i]=l()*2.6*Math.exp(-t*5)+Math.sin(6.283*(85*t-32*t*t))*Math.exp(-t*7)*.8}});
+SND.donner=synth(3,(a,n,r)=>{const l=lpN(.012);for(let i=0;i<n;i++){const t=i/r;a[i]=l()*7*Math.exp(-t*1.5)*(1+.6*Math.sin(t*23)*Math.exp(-t))}});
+SND.hiss=synth(.4,(a,n)=>{for(let i=0;i<n;i++)a[i]=nois()*Math.sin(PI*i/n)*.2});
+SND.step=synth(.08,(a,n,r)=>{const l=lpN(.18);for(let i=0;i<n;i++)a[i]=l()*Math.exp(-i/r*52)*1.2});
+SND.mar=synth(1,(a,n,r)=>{for(let i=0;i<n;i++){const t=i/r,h=440;a[i]=(Math.sin(6.283*h*t)*Math.exp(-t*6)+.35*Math.sin(6.283*h*4*t)*Math.exp(-t*18))*Math.min(1,t*400)*.5}});
+SND.regen=synth(4,(a,n)=>{const l=lpN(.5),m=lpN(.04);for(let i=0;i<n;i++)a[i]=(l()-m())*.5;for(let i=0;i<4000;i++){const k=i/4000;a[i]=a[i]*k+a[n-4000+i]*(1-k)}});
+SND.vogel=synth(.18,(a,n,r)=>{for(let i=0;i<n;i++){const t=i/r;a[i]=Math.sin(6.283*(2700*t+2600*t*t*Math.sign(.08-t)))*Math.sin(PI*i/n)*.3}});
+SND.grille=synth(.5,(a,n,r)=>{for(let i=0;i<n;i++){const t=i/r;a[i]=Math.sin(6.283*4300*t)*(Math.sin(6.283*28*t)>0?1:0)*Math.sin(PI*i/n)*.1}});
+SND.horn=synth(1.8,(a,n,r)=>{for(let i=0;i<n;i++){const t=i/r,e=Math.min(1,t*8)*Math.min(1,(1.8-t)*4);for(let k=1;k<7;k++)a[i]+=(Math.sin(6.283*98*k*t)+Math.sin(6.283*146*k*t)*.7)/k*e*.16}});
+const rl=AC.createBufferSource();rl.buffer=SND.regen;rl.loop=true;SND.rg=AC.createGain();SND.rg.gain.value=0;rl.connect(SND.rg);SND.rg.connect(gS);rl.start()};
+const play=(n,g=1,r=1,p)=>{if(!AC||!SND[n])return;if(p){const d=Math.hypot(p.x-cam.position.x,p.z-cam.position.z);g*=clamp(1.25-d/90);if(g<.02)return}const s=AC.createBufferSource(),v=AC.createGain();s.buffer=SND[n];s.playbackRate.value=r*(.95+Math.random()*.1);v.gain.value=g;s.connect(v);v.connect(gS);s.start()};
+const SFX={tock:()=>play('tock',.7),clank:(g=1)=>play('clank',g*.8),holz:()=>play('holz',.9),plop:()=>play('plop',.6),bumm:(d,g=1,p)=>play('bumm',g*.8,clamp(1.5-d*.5,.6,1.6),p),donner:(g=1)=>play('donner',g),step:()=>play('step',.25),ton:m=>{if(!AC)return;const s=AC.createBufferSource(),v=AC.createGain();s.buffer=SND.mar;s.playbackRate.value=2**((m-69)/12);v.gain.value=.8;s.connect(v);v.connect(gS);s.start()},falsch:()=>{SFX.ton(52);setTimeout(()=>SFX.ton(49),130)},fanf:()=>[72,76,79,84].forEach((m,i)=>setTimeout(()=>SFX.ton(m),i*85)),glocke:()=>[79,84].forEach((m,i)=>setTimeout(()=>SFX.ton(m),i*220)),horn:()=>play('horn',.7),kanone:p=>{play('bumm',.8,1.3,p);play('hiss',.8,1,p)},hiss:(g,p)=>play('hiss',g,1,p),whoosh:(d,a,b,g=.2)=>{if(!AC)return;const o=AC.createOscillator(),v=AC.createGain(),t=AC.currentTime;o.type='triangle';o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+d*.4);v.gain.linearRampToValueAtTime(0,t+d);o.connect(v);v.connect(gS);o.start();o.stop(t+d)}};
+const MUS={el:{},cur:''};const music=n=>{if(MUS.cur==n)return;MUS.cur=n;for(const k in MUS.el)MUS.el[k].t=0;if(n){if(!MUS.el[n]){const a=new Audio('ton/'+n+'.mp3');a.loop=true;a.volume=0;MUS.el[n]={a,t:0}}MUS.el[n].t=1;MUS.el[n].a.play().catch(()=>{MUS.cur=''})}};
+let vgT=3;const tonUp=dt=>{for(const k in MUS.el){const e=MUS.el[k],v=OPT.mus*.55*e.t;e.a.volume=clamp(e.a.volume+clamp(v-e.a.volume,-dt*.35,dt*.35));if(!e.t&&e.a.volume<.01&&!e.a.paused)e.a.pause();if(e.t&&e.a.paused)e.a.play().catch(()=>{})}if(SND.rg)SND.rg.gain.value+=((L0.rain||0)*(P.room?.12:.4)-SND.rg.gain.value)*Math.min(1,dt*2);vgT-=dt;if(vgT<0&&!TITLE){vgT=1.5+Math.random()*5;if(L0.rain<.2&&!P.room){if(L0.nt>.6)play('grille',.5);else if(['wiese','bluete','herbst','sumpf'].includes(Z.wx.bio))for(let i=0;i<1+Math.random()*3;i++)setTimeout(()=>play('vogel',.16,.8+Math.random()*.5),i*170)}}};
