@@ -102,6 +102,23 @@ func main() {
 		pingMu.Unlock()
 		w.WriteHeader(http.StatusNoContent)
 	})
+	// Fehlerberichte des Spiels landen nur auf diesem PC in fehler.txt
+	mux.HandleFunc("/api/fehler", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.Header.Get("X-Stapfstadt") == "" {
+			http.Error(w, "nicht erlaubt", http.StatusForbidden)
+			return
+		}
+		b, _ := io.ReadAll(io.LimitReader(r.Body, 16<<10))
+		p := filepath.Join(dataDir, "fehler.txt")
+		if st, err := os.Stat(p); err == nil && st.Size() > 512<<10 {
+			_ = os.Remove(p)
+		}
+		if f, err := os.OpenFile(p, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o644); err == nil {
+			_, _ = f.Write(append(b, '\n'))
+			_ = f.Close()
+		}
+		w.WriteHeader(http.StatusNoContent)
+	})
 	mux.HandleFunc("/api/update/check", func(w http.ResponseWriter, r *http.Request) {
 		info, err := fetchInfo()
 		if err != nil {

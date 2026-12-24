@@ -109,7 +109,7 @@ const QL=[{n:'Gestrandet',s:'Sammle am Strand Äste und Steine vom Boden und zup
 {n:'Es werde Licht',s:'Drück B und bau ein Lagerfeuer. Nachts hält es Rostlinge fern.',c:()=>[campHas('feuer'),1],f:'Bau ein Feuer, bevor es dunkel wird. Mir ist unheimlich.'},
 {n:'Etwas im Magen',s:'Pflück Beeren, mach am Feuer einen Beerenspieß (C) und iss etwas (Taste 6).',c:()=>[Math.min(1,Z.st.ate||0),1],f:'Dein Bauch knurrt lauter als ein Reaktor.'},
 {n:'Steinreich',s:'Stell eine Steinspitzhacke her (C) und klopf damit Felsen.',c:()=>[(Z.tools.pick?1:0)+Math.min(8,Z.st.n.rock||0,2),3],f:'Für die großen Brocken brauchst du eine Spitzhacke.'},
-{n:'Ein Dach über dem Kopf',s:'Bau einen Unterstand (B) und verschlaf darin die Nacht (E). Ab 19 Uhr bist du müde genug.',c:()=>[campHas('zelt')+(Z.st.slp?1:0),2],f:'Schlafen! Du, nicht ich. Ich leuchte.'},
+{n:'Ein Dach über dem Kopf',s:'Bau einen Unterstand (B) und schlaf dich darin aus (E). Hinlegen geht immer, erholt bist du nur, wenn du müde bist, zum Beispiel abends.',c:()=>[campHas('zelt')+(Z.st.slp?1:0),2],f:'Schlafen! Du, nicht ich. Ich leuchte.'},
 {n:'Ran an die Werkbank',s:'Bau eine Werkbank (B). Stell dort Bretter, Seil und einen Hammer her (C).',c:()=>[(campHas('bench')||CC(()=>CT.bl.some(b=>b.ty=='bench'))?1:0)+(Z.tools.ham?1:0),2],f:'Mit einem Hammer wird aus Holz ein Zuhause.'},
 {n:'Heißes Eisen',s:'Such Eisenerz und Kohle, bau einen Schmelzofen (B) und schmilz 4 Eisen (C).',c:()=>[Math.min(4,Z.st.got.iron||0),4],f:'Eisenerz glänzt orange, Kohle ist pechschwarz.'},
 {n:'Ein Körper für Funke',s:'Bau auf einer freien, flachen Stelle den Stadtkern (B).',c:()=>[CT?1:0,1],r:0,f:'Ist es so weit? Darf ich wieder eine Stadt sein?'},
